@@ -1,3 +1,4 @@
+import re
 import io
 import json
 import zipfile
@@ -9,10 +10,12 @@ from backend.config import get_hindsight_config
 
 def _safe_exception_detail(exc):
     details = [type(exc).__name__]
+
     status_code = getattr(exc, "status_code", None)
     if status_code is None:
         response = getattr(exc, "response", None)
         status_code = getattr(response, "status_code", None)
+
     if status_code is not None:
         details.append(f"status={status_code}")
 
@@ -21,6 +24,22 @@ def _safe_exception_detail(exc):
         code_text = str(code)
         if len(code_text) <= 64:
             details.append(f"code={code_text}")
+
+    message = str(exc).strip()
+    message = re.sub(
+        r"(?i)(authorization|api[_ -]?key|token|secret)[\"']?\s*[:=]\s*[\"']?[^\s,;\"']+",
+        r"\1=[REDACTED]",
+        message,
+    )
+    message = re.sub(
+        r"(?i)(bearer\s+)[A-Za-z0-9._-]+",
+        r"\1[REDACTED]",
+        message,
+    )
+
+    if message:
+        details.append(f"message={message[:500]}")
+
     return ", ".join(details)
 
 
