@@ -467,7 +467,7 @@ def dashboard_page():
     try:
         service = get_dealmind_service()
         overview = service.customer_dashboard()
-        except Exception as exc:
+    except Exception as exc:
         st.error("Customer dashboard data could not be loaded.")
         with st.expander("Diagnostic details", expanded=True):
             st.code(safe_exception_diagnostic(exc), language=None)
