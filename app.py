@@ -13,7 +13,6 @@ st.set_page_config(
 )
 
 
-@st.cache_resource
 def get_dealmind_service():
     return DealMindService()
 
